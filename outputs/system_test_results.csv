@@ -1,0 +1,11 @@
+﻿Scenario,Expected,Actual,Reconstruction_Error,Message,Status
+Normal çalışma değerleri,NORMAL,NORMAL,0.001879,,BAŞARILI
+Aşırı sıcaklık (120),ANOMALİ,ANOMALİ,17.153631,,BAŞARILI
+Yüksek titreşim (5.0),ANOMALİ,ANOMALİ,10.759308,,BAŞARILI
+Negatif motor devri (-1200),HATA,HATA,,"Geçersiz değer: 'Motor_RPM' negatif olamaz, gelen değer: -1200.",BAŞARILI
+Eksik sensör: alan yok,HATA,HATA,,Eksik sensör bilgisi: 'Pressure' alanı boş veya gönderilmemiş.,BAŞARILI
+Eksik sensör: NaN,HATA,HATA,,Eksik sensör bilgisi: 'Pressure' değeri NaN.,BAŞARILI
+Sayısal alana metin,HATA,HATA,,"Geçersiz veri türü: 'Current' sayısal olmalıdır, gelen değer: 'yüksek'.",BAŞARILI
+Tüm sensörler sıfır,HATA,HATA,,Tüm sensör değerleri sıfır: sensör bağlantısı veya veri aktarımı kontrol edilmelidir.,BAŞARILI
+"Aynı sensör, farklı metin",AYNI,AYNI,0.001879,"M-01: NORMAL (0.001879), M-02: NORMAL (0.001879)",BAŞARILI
+Kaydetme öncesi / yükleme sonrası,AYNI,AYNI,,"450/450 tahmin eşleşti, en büyük hata farkı 2.3e-07",BAŞARILI

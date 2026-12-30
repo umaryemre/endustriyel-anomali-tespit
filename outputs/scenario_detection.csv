@@ -1,0 +1,7 @@
+﻿Scenario,Model A (MSE),Model B (MAE),Model C (Huber)
+Asiri_Akim,1.0,1.0,1.0
+Asiri_Isinma,1.0,1.0,1.0
+Basinc_Kacagi,1.0,1.0,1.0
+Mekanik_Sikisma,1.0,1.0,1.0
+Normal,0.0733,0.0767,0.06
+Rulman_Arizasi,1.0,1.0,1.0

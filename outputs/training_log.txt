@@ -1,0 +1,114 @@
+Keras 3.15.1, arka uç: tensorflow
+
+== VERİ ÖN İŞLEME ==
+Modelde kullanılan sütunlar: Temperature, Vibration, Pressure, Motor_RPM, Current, Working_Hours
+Model dışında bırakılan sütunlar:
+  - Record_ID: Yalnızca satır numarasıdır; makinenin fiziksel durumu hakkında bilgi taşımaz.
+  - Machine_ID: Kimlik bilgisidir; model arızayı değil makinenin adını ezberleyebilir.
+  - Is_Anomaly: Etikettir; girdi olursa veri sızıntısı oluşur. Yalnızca ayırma ve değerlendirmede kullanılır.
+  - Maintenance_Note: Serbest metindir, sensör ölçümü değildir; güncel model yalnızca sensörlerden öğrenmelidir.
+  - Archived_Task: Eski ve ilgisiz projelerin metinleridir; bu projenin gereksinimi veya verisi değildir.
+Eğitim    : 1050 normal
+Doğrulama : 150 normal
+Test      : 300 normal + 150 anomali = 450
+Eğitim girdisi X: (1050, 6) | eğitim hedefi y=X: (1050, 6)
+Doğrulama girdisi X: (150, 6) | doğrulama hedefi y=X: (150, 6)
+
+== PARAMETRE HESABI: (girdi x nöron) + bias ==
+  6 x 64  + 64  = 448
+ 64 x 32  + 32  = 2080
+ 32 x 16  + 16  = 528
+ 16 x 3   + 3   = 51
+  3 x 16  + 16  = 64
+ 16 x 32  + 32  = 544
+ 32 x 64  + 64  = 2112
+ 64 x 6   + 6   = 390
+Toplam (elle)  : 6217
+Toplam (Keras) : 6217
+Model: "autoencoder"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                      ┃ Output Shape             ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ encoder_64 (Dense)                │ (None, 64)               │           448 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ encoder_32 (Dense)                │ (None, 32)               │         2,080 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ encoder_16 (Dense)                │ (None, 16)               │           528 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ bottleneck_3 (Dense)              │ (None, 3)                │            51 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ decoder_16 (Dense)                │ (None, 16)               │            64 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ decoder_32 (Dense)                │ (None, 32)               │           544 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ decoder_64 (Dense)                │ (None, 64)               │         2,112 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ cikis (Dense)                     │ (None, 6)                │           390 │
+└───────────────────────────────────┴──────────────────────────┴───────────────┘
+ Total params: 6,217 (24.29 KB)
+ Trainable params: 6,217 (24.29 KB)
+ Non-trainable params: 0 (0.00 B)
+
+
+== DENEYLER == Adam, lr=0.001, epoch=20, batch=32, Huber delta=1.0
+Model A (MSE): süre 6.29 s, eğitim kaybı 0.01067, doğrulama kaybı 0.01022, eşik 0.02635
+Model B (MAE): süre 5.56 s, eğitim kaybı 0.07854, doğrulama kaybı 0.07863, eşik 0.02467
+Model C (Huber): süre 6.79 s, eğitim kaybı 0.00530, doğrulama kaybı 0.00509, eşik 0.02636
+İterasyon: ceil(1050/32) = 33 adım x 20 epoch = 660; üç model toplamı = 1980
+
+== KARŞILAŞTIRMA ==
+Model                 Model A Model B Model C
+Loss                      MSE     MAE   Huber
+Accuracy               0.9511  0.9489    0.96
+Precision              0.8721  0.8671  0.8929
+Recall                    1.0     1.0     1.0
+F1_Score               0.9317  0.9288  0.9434
+Test_MSE               0.7449  0.7324  0.7448
+Test_MAE               0.4114  0.4041  0.4091
+Test_Normal_MSE        0.0109  0.0113  0.0107
+Test_Normal_MAE        0.0801  0.0801  0.0801
+Validation_MSE         0.0102  0.0106  0.0102
+Final_Train_Loss       0.0107  0.0785  0.0053
+Final_Validation_Loss  0.0102  0.0786  0.0051
+Training_Time_s        6.2885  5.5631  6.7899
+Threshold              0.0264  0.0247  0.0264
+
+Model A (MSE) Confusion Matrix [satır: gerçek, sütun: tahmin]
+[[278  22]
+ [  0 150]]
+
+Model B (MAE) Confusion Matrix [satır: gerçek, sütun: tahmin]
+[[277  23]
+ [  0 150]]
+
+Model C (Huber) Confusion Matrix [satır: gerçek, sütun: tahmin]
+[[282  18]
+ [  0 150]]
+
+Seçilen model: Model C (Huber), doğrulama MSE = 0.010186
+
+Anomali olarak işaretlenme oranı (Normal satırı yanlış alarm oranıdır):
+                 Model A (MSE)  Model B (MAE)  Model C (Huber)
+Scenario                                                      
+Asiri_Akim               1.000          1.000             1.00
+Asiri_Isinma             1.000          1.000             1.00
+Basinc_Kacagi            1.000          1.000             1.00
+Mekanik_Sikisma          1.000          1.000             1.00
+Normal                   0.073          0.077             0.06
+Rulman_Arizasi           1.000          1.000             1.00
+
+Seçilen modelde eşik duyarlılığı:
+      Setting  Threshold  False_Positive  False_Negative  Precision  Recall
+ 80. yüzdelik     0.0144              77               0     0.6608  1.0000
+ 90. yüzdelik     0.0205              36               0     0.8065  1.0000
+ 95. yüzdelik     0.0264              18               0     0.8929  1.0000
+ 99. yüzdelik     0.0372               3               0     0.9804  1.0000
+100. yüzdelik     0.0437               1               0     0.9934  1.0000
+     Eşik x 2     0.0527               1               1     0.9933  0.9933
+     Eşik x 5     0.1318               0               9     1.0000  0.9400
+    Eşik x 10     0.2636               0              17     1.0000  0.8867
+    Eşik x 50     1.3180               0              68     1.0000  0.5467
+   Eşik x 100     2.6360               0             100     1.0000  0.3333
+
+== KAYDETME VE YENİDEN YÜKLEME ==
+En büyük hata farkı: 0.00e+00 | 450 tahminin tamamı aynı: Evet
